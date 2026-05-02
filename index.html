@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>SISTEMA SEBASTIÁN UCEDO IA V5</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        :root {
+            --bg: #080a10;
+            --card: #11151c;
+            --accent: #00f2ff;
+            --green: #00ff88;
+            --yellow: #f1c40f;
+            --red: #ff4757;
+            --text: #e6edf3;
+            --border: rgba(0, 242, 255, 0.2);
+        }
+
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; margin: 0; padding: 0; }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            font-family: 'Segoe UI', sans-serif;
+            padding: 10px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .terminal-container {
+            width: 100%;
+            max-width: 450px;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 15px;
+            padding: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        h1 {
+            text-align: center;
+            color: var(--accent);
+            text-transform: uppercase;
+            font-size: 16px;
+            margin: 10px 0 20px 0;
+            letter-spacing: 2px;
+        }
+
+        /* CARGA DE DATOS */
+        .upload-grid { display: flex; flex-direction: column; gap: 10px; margin-bottom: 15px; }
+        .input-box { background: rgba(0,0,0,0.2); padding: 10px; border-radius: 10px; border: 1px solid #222; }
+        .input-box label { display: block; font-size: 10px; color: var(--accent); margin-bottom: 5px; text-transform: uppercase; }
+        textarea { width: 100%; height: 70px; background: #000; border: 1px solid #333; color: var(--green); padding: 8px; border-radius: 5px; font-size: 10px; resize: none; font-family: monospace; outline: none; }
+
+        .btn-main { width: 100%; padding: 12px; background: var(--accent); color: #000; border: none; border-radius: 8px; font-weight: bold; font-size: 12px; cursor: pointer; margin-bottom: 15px; text-transform: uppercase; }
+
+        /* SELECTORES */
+        .selectors { display: flex; justify-content: center; align-items: center; gap: 10px; margin-bottom: 25px; }
+        select { flex: 1; background: #080a10; color: white; padding: 10px; border: 1px solid var(--accent); border-radius: 8px; font-size: 13px; outline: none; }
+
+        /* CÍRCULOS PRINCIPALES 1X2 */
+        .prob-row { display: flex; justify-content: space-between; margin-bottom: 25px; }
+        .circle-container { text-align: center; width: 30%; position: relative; }
+        svg { width: 100%; height: auto; transform: rotate(-90deg); }
+        .bg-c { fill: none; stroke: #1a1f26; stroke-width: 10; }
+        .prog-c { fill: none; stroke-width: 10; stroke-linecap: round; transition: stroke-dashoffset 1s; }
+        .perc-txt { position: absolute; top: 40%; left: 50%; transform: translate(-50%, -50%); font-size: 18px; font-weight: bold; }
+        .label-c { font-size: 9px; color: #8b949e; margin-top: 5px; text-transform: uppercase; letter-spacing: 1px; }
+
+        /* GRID ESTADÍSTICAS */
+        .stats-grid { display: flex; flex-direction: column; gap: 12px; }
+        .stat-card { background: rgba(255,255,255,0.02); padding: 12px; border-radius: 10px; border: 1px solid #222; }
+        .stat-card h3 { font-size: 11px; color: var(--accent); text-transform: uppercase; margin-bottom: 12px; text-align: center; border-bottom: 1px solid #333; padding-bottom: 5px; }
+        
+        .mini-circles { display: flex; justify-content: space-around; flex-wrap: wrap; gap: 8px; }
+        .m-circle-wrap { width: 28%; text-align: center; position: relative; margin-bottom: 5px; }
+        .m-perc { position: absolute; top: 40%; left: 50%; transform: translate(-50%, -50%); font-size: 13px; font-weight: bold; }
+        .m-label { font-size: 8px; color: #8b949e; display: block; margin-top: 2px; }
+
+        #topScores { font-size: 12px; color: var(--green); text-align: center; line-height: 1.6; font-family: monospace; }
+
+        /* IA INFORME */
+        .ia-box { margin-top: 20px; background: #0a0d12; padding: 15px; border-radius: 10px; border-left: 3px solid var(--accent); }
+        .ia-box h2 { font-size: 12px; color: var(--accent); margin-bottom: 8px; text-transform: uppercase; }
+        .ia-text { font-size: 12px; line-height: 1.5; color: #ccd; font-style: italic; }
+        .best-bet { margin-top: 10px; color: var(--green); font-weight: bold; font-size: 13px; border-top: 1px solid #222; padding-top: 8px; }
+
+        .btns-footer { display: flex; gap: 8px; margin-top: 20px; }
+        .btn-f { flex: 1; padding: 10px; font-size: 10px; background: #161b22; color: #fff; border: 1px solid #333; border-radius: 6px; cursor: pointer; text-transform: uppercase; }
+    </style>
+</head>
+<body>
+
+<div class="terminal-container" id="captureArea">
+    <h1>SISTEMA SEBASTIÁN UCEDO IA</h1>
+
+    <div class="upload-grid">
+        <div class="input-box">
+            <label>Tabla Local (Soccerstats)</label>
+            <textarea id="tL" placeholder="Pega aquí..."></textarea>
+        </div>
+        <div class="input-box">
+            <label>Tabla Visitante (Soccerstats)</label>
+            <textarea id="tV" placeholder="Pega aquí..."></textarea>
+        </div>
+    </div>
+
+    <button class="btn-main" onclick="init()">INICIALIZAR Y CARGAR DATOS</button>
+
+    <div class="selectors">
+        <select id="selL" onchange="calc()"><option>Local</option></select>
+        <span style="color:var(--accent); font-weight:bold">VS</span>
+        <select id="selV" onchange="calc()"><option>Visita</option></select>
+    </div>
+
+    <div class="prob-row">
+        <div class="circle-container">
+            <svg viewBox="0 0 100 100"><circle class="bg-c" cx="50" cy="50" r="42"></circle><circle id="cL" class="prog-c" cx="50" cy="50" r="42" stroke-dasharray="263.9" stroke-dashoffset="263.9"></circle></svg>
+            <div class="perc-txt" id="vL">0%</div><div class="label-c">LOCAL</div>
+        </div>
+        <div class="circle-container">
+            <svg viewBox="0 0 100 100"><circle class="bg-c" cx="50" cy="50" r="42"></circle><circle id="cE" class="prog-c" cx="50" cy="50" r="42" stroke-dasharray="263.9" stroke-dashoffset="263.9"></circle></svg>
+            <div class="perc-txt" id="vE">0%</div><div class="label-c">EMPATE</div>
+        </div>
+        <div class="circle-container">
+            <svg viewBox="0 0 100 100"><circle class="bg-c" cx="50" cy="50" r="42"></circle><circle id="cV" class="prog-c" cx="50" cy="50" r="42" stroke-dasharray="263.9" stroke-dashoffset="263.9"></circle></svg>
+            <div class="perc-txt" id="vV">0%</div><div class="label-c">VISITA</div>
+        </div>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-card">
+            <h3>Goles del Partido (Overs)</h3>
+            <div class="mini-circles">
+                <div class="m-circle-wrap">
+                    <svg viewBox="0 0 100 100"><circle class="bg-c" cx="50" cy="50" r="40"></circle><circle id="o15" class="prog-c" cx="50" cy="50" r="40" stroke-dasharray="251.3" stroke-dashoffset="251.3"></circle></svg>
+                    <div class="m-perc" id="vo15">0%</div><span class="m-label">O1.5</span>
+                </div>
+                <div class="m-circle-wrap">
+                    <svg viewBox="0 0 100 100"><circle class="bg-c" cx="50" cy="50" r="40"></circle><circle id="o25" class="prog-c" cx="50" cy="50" r="40" stroke-dasharray="251.3" stroke-dashoffset="251.3"></circle></svg>
+                    <div class="m-perc" id="vo25">0%</div><span class="m-label">O2.5</span>
+                </div>
+                <div class="m-circle-wrap">
+                    <svg viewBox="0 0 100 100"><circle class="bg-c" cx="50" cy="50" r="40"></circle><circle id="o35" class="prog-c" cx="50" cy="50" r="40" stroke-dasharray="251.3" stroke-dashoffset="251.3"></circle></svg>
+                    <div class="m-perc" id="vo35">0%</div><span class="m-label">O3.5</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <h3>BTTS e Individual (+1.5)</h3>
+            <div class="mini-circles">
+                <div class="m-circle-wrap">
+                    <svg viewBox="0 0 100 100"><circle class="bg-c" cx="50" cy="50" r="40"></circle><circle id="obtts" class="prog-c" cx="50" cy="50" r="40" stroke-dasharray="251.3" stroke-dashoffset="251.3"></circle></svg>
+                    <div class="m-perc" id="vbtts">0%</div><span class="m-label">BTTS</span>
+                </div>
+                <div class="m-circle-wrap">
+                    <svg viewBox="0 0 100 100"><circle class="bg-c" cx="50" cy="50" r="40"></circle><circle id="ol15" class="prog-c" cx="50" cy="50" r="40" stroke-dasharray="251.3" stroke-dashoffset="251.3"></circle></svg>
+                    <div class="m-perc" id="vl15">0%</div><span class="m-label">Loc+1.5</span>
+                </div>
+                <div class="m-circle-wrap">
+                    <svg viewBox="0 0 100 100"><circle class="bg-c" cx="50" cy="50" r="40"></circle><circle id="ov15" class="prog-c" cx="50" cy="50" r="40" stroke-dasharray="251.3" stroke-dashoffset="251.3"></circle></svg>
+                    <div class="m-perc" id="vv15">0%</div><span class="m-label">Vis+1.5</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <h3>Marcadores más probables</h3>
+            <div id="topScores">Selecciona equipos...</div>
+        </div>
+    </div>
+
+    <div class="ia-box">
+        <h2>Informe de Inteligencia</h2>
+        <p class="ia-text" id="iaMsg">Esperando datos...</p>
+        <div class="best-bet" id="iaBet"></div>
+    </div>
+
+    <div class="btns-footer">
+        <button class="btn-f" onclick="shot()"> CAPTURAR</button>
+        <button class="btn-f" onclick="location.reload()" style="color:var(--red)"> BORRAR</button>
+    </div>
+</div>
+
+<script>
+    let dbL = {}, dbV = {};
+    let mAL=0, mRL=0, mAV=0, mRV=0;
+
+    function init() {
+        const rL = prse(document.getElementById('tL').value);
+        const rV = prse(document.getElementById('tV').value);
+        if(!rL || !rV) return alert("Tablas no detectadas.");
+        
+        dbL = rL.e; mAL = rL.mA; mRL = rL.mR;
+        dbV = rV.e; mAV = rV.mA; mRV = rV.mR;
+
+        const sL = document.getElementById('selL'), sV = document.getElementById('selV');
+        sL.innerHTML = ""; sV.innerHTML = "";
+        Object.keys(dbL).sort().forEach(n => { sL.add(new Option(n, n)); sV.add(new Option(n, n)); });
+        alert("SISTEMA CARGADO");
+    }
+
+    function prse(txt) {
+        const lines = txt.trim().split('\n');
+        let e = {}, tA=0, tR=0, c=0;
+        lines.forEach(l => {
+            const col = l.trim().split(/\t|\s{2,}/);
+            if(col.length > 8 && !isNaN(parseInt(col[0]))) {
+                const n = col[1].trim(), pj = parseInt(col[col.length-9]), gf = parseInt(col[col.length-5]), ga = parseInt(col[col.length-4]);
+                e[n] = { pj, gf, ga, pA: gf/pj, pR: ga/pj };
+                tA += gf/pj; tR += ga/pj; c++;
+            }
+        });
+        return c > 0 ? { e, mA: tA/c, mR: tR/c } : null;
+    }
+
+    function calc() {
+        const nL = document.getElementById('selL').value, nV = document.getElementById('selV').value;
+        const loc = dbL[nL], vis = dbV[nV];
+        if(!loc || !vis) return;
+
+        const xL = (loc.pA / mAL) * (vis.pR / mRV) * mAL;
+        const xV = (vis.pA / mAV) * (loc.pR / mRL) * mAV;
+
+        let wL=0, dr=0, wV=0, o15=0, o25=0, o35=0, btts=0, l15=0, v15=0;
+        let mtx = [];
+        let pL = [], pV = [];
+
+        for(let i=0; i<8; i++){ pL[i] = pss(i, xL); pV[i] = pss(i, xV); }
+
+        for(let i=0; i<8; i++){
+            for(let j=0; j<8; j++){
+                let p = pL[i] * pV[j];
+                if(i > j) wL += p; else if(i == j) dr += p; else wV += p;
+                if(i+j > 1.5) o15 += p; if(i+j > 2.5) o25 += p; if(i+j > 3.5) o35 += p;
+                if(i>0 && j>0) btts += p; if(i>1.5) l15 += p; if(j>1.5) v15 += p;
+                mtx.push({ s: i+'-'+j, p: p });
+            }
+        }
+
+        const total = wL + dr + wV;
+        upd('cL', 'vL', (wL/total)*100, 263.9); upd('cE', 'vE', (dr/total)*100, 263.9); upd('cV', 'vV', (wV/total)*100, 263.9);
+        upd('o15', 'vo15', o15*100, 251.3); upd('o25', 'vo25', o25*100, 251.3); upd('o35', 'vo35', o35*100, 251.3);
+        upd('obtts', 'vbtts', btts*100, 251.3); upd('ol15', 'vl15', l15*100, 251.3); upd('ov15', 'vv15', v15*100, 251.3);
+
+        mtx.sort((a,b) => b.p - a.p);
+        document.getElementById('topScores').innerHTML = mtx.slice(0,5).map(m => `<div>${m.s}  ${(m.p*100).toFixed(1)}%</div>`).join('');
+        
+        let msg = "Partido equilibrado.";
+        if(wL/total > 0.6) msg = "Dominio Local contundente."; else if(wV/total > 0.6) msg = "Superioridad Visitante detectada.";
+        document.getElementById('iaMsg').innerText = msg + (o25 > 0.6 ? " Se espera un duelo abierto." : " Juego táctico y cerrado.");
+        document.getElementById('iaBet').innerText = " Sugerencia: " + (o25 > 0.55 ? "Over 2.5" : (wL > wV ? "Victoria Local" : "DNB Visita"));
+    }
+
+    function pss(k, l) { return (Math.exp(-l) * Math.pow(l, k)) / fct(k); }
+    function fct(n) { let r=1; for(let i=2; i<=n; i++) r*=i; return r; }
+    function upd(id, tid, v, a) {
+        const c = document.getElementById(id);
+        c.style.strokeDashoffset = a - (a * v / 100);
+        document.getElementById(tid).innerText = Math.round(v) + "%";
+        c.style.stroke = v > 65 ? "#00ff88" : (v > 40 ? "#f1c40f" : "#ff4757");
+    }
+    function shot() { html2canvas(document.getElementById("captureArea")).then(c => { let l = document.createElement('a'); l.download = 'analisis.png'; l.href = c.toDataURL(); l.click(); }); }
+</script>
+</body>
+</html>
